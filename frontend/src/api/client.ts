@@ -1,8 +1,8 @@
 import type { HealthResponse } from "../types/api";
 
-export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"
-).replace(/\/$/, "");
+// The frontend and FastAPI service share one public Vercel origin. Requests to
+// /api are routed to the backend by the repository's vercel.json.
+export const API_BASE_URL = "";
 
 export async function getHealth(signal?: AbortSignal): Promise<HealthResponse> {
   const response = await fetch(`${API_BASE_URL}/api/health`, { signal });

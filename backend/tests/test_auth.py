@@ -112,15 +112,6 @@ def test_missing_tampered_and_expired_tokens(auth_client):
     assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {expired}"}).status_code == 401
 
 
-def test_signup_cors_preflight(auth_client):
-    client, _ = auth_client
-    response = client.options("/api/auth/signup", headers={
-        "Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST",
-        "Access-Control-Request-Headers": "content-type",
-    })
-    assert response.status_code == 200
-
-
 def test_missing_signing_key_does_not_create_account(auth_client, monkeypatch):
     client, engine = auth_client
     monkeypatch.setenv("JWT_SECRET", "")

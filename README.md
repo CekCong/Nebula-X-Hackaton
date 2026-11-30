@@ -2,8 +2,8 @@
 
 # Problem Statement 1 — Railway Track Access Optimisation
 
-> Deploying the web frontend? See [VERCEL.md](VERCEL.md). The FastAPI service
-> and scheduling worker require a separate long-running backend host.
+> Deploying the application? See [VERCEL.md](VERCEL.md). Vercel Services hosts
+> the Vite frontend and FastAPI API together, with the scheduler as a Daemon.
 
 <!--
 TEMPLATE STRUCTURE (replicable for any PS):

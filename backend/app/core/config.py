@@ -9,7 +9,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     app_name: str = "Railway Track Access Scheduler"
     app_env: str = "development"
-    frontend_origin: str = "http://localhost:5173"
     database_url: str = "postgresql+psycopg://scheduler:replace-me@127.0.0.1:5432/scheduler"
     signup_code: SecretStr = SecretStr("defaultcode")
     jwt_secret: SecretStr = SecretStr("")
@@ -19,7 +18,9 @@ class Settings(BaseSettings):
     validator_command: list[str] | None = None
 
     model_config = SettingsConfigDict(
-        env_file=Path(__file__).resolve().parents[2] / ".env",
+        # Local development uses the single private .env at repository root.
+        # Hosted deployments inject the same names as runtime variables.
+        env_file=Path(__file__).resolve().parents[3] / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
     )

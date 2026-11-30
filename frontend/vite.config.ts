@@ -11,5 +11,13 @@ export default defineConfig({
       usePolling: true,
       interval: 300,
     },
+    proxy: {
+      // Docker Compose supplies the internal backend hostname. Production uses
+      // Vercel service routing instead of this development-only proxy.
+      "/api": {
+        target: "http://backend:8000",
+        changeOrigin: true,
+      },
+    },
   },
 });

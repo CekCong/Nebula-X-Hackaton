@@ -18,7 +18,7 @@ async function request<T>(path: string, options: RequestInit): Promise<T> {
     if (cause instanceof DOMException && ["TimeoutError", "AbortError"].includes(cause.name)) {
       throw new AuthApiError("The server did not respond within 30 seconds. Check the backend and its Neon database connection. If signup was submitted, try signing in before submitting again.");
     }
-    throw new AuthApiError("Could not reach the backend. Check that the API is running and the frontend API URL is correct.");
+    throw new AuthApiError("Could not reach the backend. Check the deployment's API service and routing.");
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) {

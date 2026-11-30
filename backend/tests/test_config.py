@@ -3,8 +3,8 @@ from pathlib import Path
 from app.core.config import Settings
 
 
-def test_env_file_is_in_backend():
-    assert Settings.model_config["env_file"] == Path(__file__).resolve().parents[1] / ".env"
+def test_env_file_is_at_repository_root():
+    assert Settings.model_config["env_file"] == Path(__file__).resolve().parents[2] / ".env"
 
 
 def test_signup_code_and_signing_key_load_from_env(tmp_path, monkeypatch):

@@ -4,11 +4,11 @@ Run the React frontend and FastAPI backend either with Docker or directly on you
 
 All terminal examples use Windows PowerShell. Start in the repository root (`Nebula-X-Hackaton`) unless a section says otherwise.
 
-## 1. Configure environment files
+## 1. Configure the environment
 
-Keep backend and frontend configuration separate. Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env`, then replace the placeholders. If the files already exist, update the relevant settings without replacing your existing credentials.
-
-### Backend: `backend/.env`
+Copy the single root `.env.example` to `.env`, then replace the placeholders.
+The backend reads this file locally. The frontend uses relative `/api` requests
+and does not read secrets or require its own environment file.
 
 ```env
 APP_ENV=development
@@ -17,30 +17,21 @@ JWT_SECRET=REPLACE_WITH_A_RANDOM_SECRET_OF_AT_LEAST_32_CHARACTERS
 JWT_ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=15
 SIGNUP_CODE=defaultcode
-FRONTEND_ORIGIN=http://localhost:5173
-REDIS_URL=redis://localhost:6379/0
+SOLVER_TIME_LIMIT_SECONDS=60
 ```
 
 - Replace `YOUR_NEON_PASSWORD` with the password from your Neon connection details. URL-encode special characters in the password, such as `@` (`%40`), `#` (`%23`), or `%` (`%25`).
 - Use plain underscores and `@` characters in the URL; do not add backslashes or braces.
 - Generate a random JWT secret rather than using the example value. With Python installed, run `python -c "import secrets; print(secrets.token_urlsafe(48))"` and paste the result into `JWT_SECRET`.
-- Signup requires the value of `SIGNUP_CODE`, initially `defaultcode`. Keep this setting in the backend only.
-- Redis integration is still a placeholder; a running Redis server is not required for the current authentication flow.
-
-### Frontend: `frontend/.env`
-
-```env
-VITE_API_BASE_URL=http://localhost:8000
-```
-
-Frontend variables prefixed with `VITE_` are public. Do not put database credentials, the JWT secret, or the signup code here. Actual `.env` files are Git-ignored; example files must contain placeholders only.
+- Signup requires the value of `SIGNUP_CODE`, initially `defaultcode`. Keep this setting private.
+- The real root `.env` is Git-ignored. Only `.env.example` may be committed.
 
 ## 2. Run with Docker and auto reload
 
 ### Requirements
 
 - Docker Desktop installed and running, with Linux containers enabled.
-- A reachable Neon database and both `.env` files configured.
+- A reachable Neon database and the root `.env` configured.
 - Ports `5173` and `8000` available. Stop any locally running frontend/backend servers first.
 
 Docker supplies Python and Node.js, so host installations are not required for this option.
@@ -91,7 +82,8 @@ After changing environment files, recreate the services so they load the new val
 docker compose up -d --force-recreate
 ```
 
-Compose explicitly sets `FRONTEND_ORIGIN` to `http://localhost:5173` and `VITE_API_BASE_URL` to `http://localhost:8000`. To change those values for Docker, also update `compose.yaml`.
+Compose supplies an internal development proxy so browser `/api` requests reach
+the backend container. Production routing is defined separately in `vercel.json`.
 
 After changing dependencies, rebuild. Renew the frontend's anonymous dependency volume so it receives the rebuilt `node_modules`:
 
@@ -116,7 +108,7 @@ Stopping the containers does not remove data from Neon. This Docker configuratio
 
 - Python 3.11 or newer (3.12 recommended).
 - Node.js 22 and npm.
-- A reachable Neon database and the environment files from step 1.
+- A reachable Neon database and the root `.env` from step 1.
 
 ### Backend
 
@@ -142,9 +134,12 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Use `npm.cmd` on Windows to avoid PowerShell execution-policy errors from `npm.ps1`. Open http://localhost:5173. Leave both terminals running; stop each server with `Ctrl+C`.
+Use `npm.cmd` on Windows to avoid PowerShell execution-policy errors from `npm.ps1`.
+For the supported same-origin local routing, use Docker Compose or `vercel dev -L`;
+the standalone Vite command does not start the API service. Leave running
+terminals open and stop them with `Ctrl+C`.
 
-Restart the backend after changing `backend/.env`, and restart Vite after changing `frontend/.env`.
+Restart the backend after changing the root `.env`.
 
 ### Scheduling worker
 
@@ -311,7 +306,7 @@ work into those windows at the 1.5x ECLO yield.
 ### External cross-check
 
 When the official validator becomes available, configure `VALIDATOR_COMMAND` in
-`backend/.env` as a JSON array of executable/arguments. The adapter replaces
+the root `.env` as a JSON array of executable/arguments. The adapter replaces
 `{instance_dir}` and `{submission_dir}` placeholders with temporary
 directories, executes without a shell, and expects a JSON report on stdout with
 a boolean `feasible` field. Its verdict appears alongside the built-in one, and

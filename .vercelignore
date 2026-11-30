@@ -1,11 +1,9 @@
-# Vercel hosts the browser app only. The FastAPI service and solver need a
-# separate long-running host because they include a persistent queue worker.
-backend/
+# Vercel Services deploy frontend/ and backend/. Reference and sample data are
+# not required by either runtime.
 01_data/
 02_references/
 03_submission_sample/
 04_solver_outputs/
-compose.yaml
 SETUP.md
 
 # Local and generated files

@@ -5,10 +5,9 @@ services:
       context: ./backend
       dockerfile: Dockerfile.dev
     env_file:
-      - ./backend/.env
+      - ./.env
     environment:
       WATCHFILES_FORCE_POLLING: "true"
-      FRONTEND_ORIGIN: http://localhost:5173
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
@@ -31,7 +30,7 @@ services:
       context: ./backend
       dockerfile: Dockerfile.dev
     env_file:
-      - ./backend/.env
+      - ./.env
     environment:
       WATCHFILES_FORCE_POLLING: "true"
     volumes:
@@ -42,11 +41,6 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile.dev
-    env_file:
-      - ./frontend/.env
-    environment:
-      # Browser requests use the published backend port, not a Docker hostname.
-      VITE_API_BASE_URL: http://localhost:8000
     ports:
       - "127.0.0.1:5173:5173"
     volumes:
