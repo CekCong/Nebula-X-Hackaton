@@ -2,6 +2,9 @@
 
 # Problem Statement 1 — Railway Track Access Optimisation
 
+> Deploying the web frontend? See [VERCEL.md](VERCEL.md). The FastAPI service
+> and scheduling worker require a separate long-running backend host.
+
 <!--
 TEMPLATE STRUCTURE (replicable for any PS):
 1. Challenge Statement   — the ask, in one line + non-negotiables. Same shape across all PS.
